@@ -122,6 +122,7 @@ public class D04 {
     }
 
     Map<Integer, Integer> memo = new HashMap<>();
+
     public int climbStairs(int n) {
         if (n <= 1) {
             return 1;
@@ -132,6 +133,140 @@ public class D04 {
         }
         int result = climbStairs(n - 1) + climbStairs(n - 2);
         memo.put(n, result);
+        return result;
+    }
+
+
+    @Test
+    public void test06() {
+        System.out.println(subsets(new int[]{1, 2, 3}));
+    }
+
+    List<List<Integer>> resultList = new ArrayList<>();
+    List<Integer> pathList = new ArrayList<>();
+
+    public List<List<Integer>> subsets(int[] nums) {
+        dfs(nums, 0);
+        return resultList;
+    }
+
+    private void dfs(int[] nums, int n) {
+        if (n == nums.length) {
+            resultList.add(new ArrayList<>(pathList));
+            return;
+        }
+        // 选
+        pathList.add(nums[n]);
+        dfs(nums, n + 1);
+        // 恢复现场
+        pathList.remove(pathList.size() - 1);
+        // 不选
+        dfs(nums, n + 1);
+    }
+
+
+    @Test
+    public void test07() {
+        System.out.println(permute(new int[]{1, 2, 3}));
+    }
+
+    public List<List<Integer>> permute(int[] nums) {
+        dfsForPermute(nums);
+        return resultList;
+    }
+
+    private void dfsForPermute(int[] nums) {
+        if (nums.length == 0) {
+            resultList.add(new ArrayList<>(pathList));
+            return;
+        }
+        for (int num : nums) {
+            // 选
+            pathList.add(num);
+            dfsForPermute(removeElement(nums, num));
+            pathList.remove(pathList.size() - 1);
+        }
+    }
+
+    private int[] removeElement(int[] nums, int n) {
+        int[] newNums = new int[nums.length - 1];
+        int index = 0;
+        for (int num : nums) {
+            if (num != n) {
+                newNums[index++] = num;
+            }
+        }
+        return newNums;
+    }
+
+
+    @Test
+    public void test08() {
+        System.out.println(letterCombinations("23"));
+    }
+
+    String[] mapping = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+    List<String> strResultList = new ArrayList<>();
+    String[] strPathList = new String[]{};
+
+    public List<String> letterCombinations(String digits) {
+        strPathList = new String[digits.length()];
+        dfsForLetterCombinations(digits, digits.length(), 0);
+        return strResultList;
+    }
+
+    private void dfsForLetterCombinations(String digits, int cnt, int n) {
+        if (n == cnt) {
+            strResultList.add(combine(strPathList));
+            return;
+        }
+        String rawData = mapping[Integer.parseInt(digits.toCharArray()[n] + "")];
+        for (char ch : rawData.toCharArray()) {
+            strPathList[n] = ch + "";
+            dfsForLetterCombinations(digits, cnt, n + 1);
+        }
+    }
+
+    private String combine(String[] strArr) {
+        StringBuilder sb = new StringBuilder();
+        for (String str : strArr) {
+            sb.append(str);
+        }
+        return sb.toString();
+    }
+
+
+    @Test
+    public void test09() {
+        System.out.println(combinationSum(new int[]{2, 3, 6, 7}, 7));
+    }
+
+
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        dfsForCombinationSum(candidates, new ArrayList<>(), target, 0);
+        return resultList;
+    }
+
+    private void dfsForCombinationSum(int[] candidates, List<Integer> pathList, int target, int n) {
+        if (n == candidates.length) {
+            if (pathList.stream().reduce(0, Integer::sum) == target) {
+                resultList.add(new ArrayList<>(pathList));
+            }
+            return;
+        }
+        // 选
+        pathList.add(candidates[n]);
+        dfsForCombinationSum(candidates, pathList, target, n + 1);
+        pathList.remove(pathList.size() - 1);
+        // 不选
+        dfsForCombinationSum(candidates, pathList, target, n + 1);
+    }
+
+    private int sumIntArr(int[] arr) {
+        int result = 0;
+        for (int n : arr) {
+            result += n;
+        }
         return result;
     }
 }
